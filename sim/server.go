@@ -169,7 +169,9 @@ func (s *Server) logRequests(next http.Handler) http.Handler {
 		if status == 0 {
 			status = http.StatusOK
 		}
-		s.log.Info("request", "method", r.Method, "path", r.URL.Path, "status", status,
+		safePath := strings.ReplaceAll(r.URL.Path, "\n", "")
+		safePath = strings.ReplaceAll(safePath, "\r", "")
+		s.log.Info("request", "method", r.Method, "path", safePath, "status", status,
 			"duration_ms", float64(time.Since(start).Microseconds())/1000)
 	})
 }
