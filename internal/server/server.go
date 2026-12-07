@@ -144,11 +144,12 @@ func (s *Server) handle(w http.ResponseWriter, r *http.Request) {
 		s.writeResponse(w, req, decision.Response)
 		return
 	}
+	// Request-phase overhead stops before the upstream call: waiting for the upstream is not gateway time (FR-009).
+	s.telemetry.Overhead.Record(ctx, time.Since(req.Received).Seconds(), otelmetric.WithAttributes(attribute.String("phase", telemetry.PhaseRequest)))
 	upstreamCtx, upstreamSpan := s.telemetry.Tracer.Start(ctx, "tollgate.upstream")
 	resp, err := s.client.Forward(upstreamCtx, req)
 	upstreamSpan.SetAttributes(attribute.String("tollgate.request_id", req.ID), attribute.String("http.request.method", req.Method), attribute.String("url.path", req.Path))
 	upstreamSpan.End()
-	s.telemetry.Overhead.Record(ctx, time.Since(req.Received).Seconds(), otelmetric.WithAttributes(attribute.String("phase", telemetry.PhaseRequest)))
 	if err != nil {
 		writeError(w, 502, "upstream_unavailable", "upstream unavailable")
 		return
@@ -162,6 +163,8 @@ func (s *Server) handle(w http.ResponseWriter, r *http.Request) {
 			writeError(w, 502, "upstream_unavailable", "upstream read failed")
 			return
 		}
+		// Reading the upstream body is upstream time; response-phase overhead starts after it.
+		responseStarted = time.Now()
 		if d := s.pipeline.Response(ctx, req, pResp, passed); d.Stops() {
 			writeDecision(w, d)
 			return
