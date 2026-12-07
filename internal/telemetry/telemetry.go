@@ -36,6 +36,16 @@ const (
 	PhaseChunk      = "chunk"
 )
 
+// Explicit histogram buckets, in seconds. Without them the SDK uses its default boundaries
+// (0, 5, 10, 25, … meant for milliseconds), which put every sub-second sample in one bucket.
+var (
+	// DurationBuckets cover a whole request, upstream included: 5 ms to 2 minutes.
+	DurationBuckets = []float64{0.005, 0.01, 0.025, 0.05, 0.1, 0.25, 0.5, 1, 2.5, 5, 10, 30, 60, 120}
+	// OverheadBuckets cover time spent inside the gateway: 10 µs to 100 ms, with boundaries around
+	// the 1 ms passthrough budget (SC-003) so histogram_quantile can resolve it.
+	OverheadBuckets = []float64{0.00001, 0.000025, 0.00005, 0.0001, 0.00025, 0.0005, 0.00075, 0.001, 0.0025, 0.005, 0.01, 0.025, 0.05, 0.1}
+)
+
 // Telemetry is safe to use even when the collector is down. Export happens on
 // bounded background queues; HTTP handlers only record local measurements.
 type Telemetry struct {
@@ -123,15 +133,15 @@ func New(ctx context.Context, serviceName, endpoint string) (*Telemetry, error) 
 	if err != nil {
 		return nil, err
 	}
-	duration, err := meter.Float64Histogram(RequestDuration, otelmetric.WithUnit("s"))
+	duration, err := meter.Float64Histogram(RequestDuration, otelmetric.WithUnit("s"), otelmetric.WithExplicitBucketBoundaries(DurationBuckets...))
 	if err != nil {
 		return nil, err
 	}
-	overhead, err := meter.Float64Histogram(GatewayOverhead, otelmetric.WithUnit("s"))
+	overhead, err := meter.Float64Histogram(GatewayOverhead, otelmetric.WithUnit("s"), otelmetric.WithExplicitBucketBoundaries(OverheadBuckets...))
 	if err != nil {
 		return nil, err
 	}
-	stages, err := meter.Float64Histogram(StageDuration, otelmetric.WithUnit("s"))
+	stages, err := meter.Float64Histogram(StageDuration, otelmetric.WithUnit("s"), otelmetric.WithExplicitBucketBoundaries(OverheadBuckets...))
 	if err != nil {
 		return nil, err
 	}

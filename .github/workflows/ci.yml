@@ -97,6 +97,35 @@ jobs:
       # Official OpenAI and Anthropic SDKs (Python, TypeScript, Go) against both simulators.
       - run: make sdk-compat
 
+  e2e-local:
+    name: e2e-local
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+        with:
+          go-version-file: go.mod
+      - name: run local stack and end-to-end tests
+        run: |
+          set -euo pipefail
+          compose=(docker compose --project-name tollgate --file deploy/compose/compose.yaml)
+          on_exit() {
+            status=$?
+            # Print the stack logs before tearing it down; a later step would find no containers.
+            if [ "$status" -ne 0 ]; then "${compose[@]}" logs --no-color || true; fi
+            make down || true
+          }
+          trap on_exit EXIT
+          make up
+          make smoke
+          make e2e
+          scripts/overhead-check.sh
+
   pr-title:
     name: pr-title
     if: github.event_name == 'pull_request'
@@ -155,7 +184,7 @@ jobs:
   ci-gate:
     name: ci-gate
     if: always()
-    needs: [lint, test, security, sdk-compat, pr-title, dco, dependency-review]
+    needs: [lint, test, security, sdk-compat, e2e-local, pr-title, dco, dependency-review]
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     permissions:
