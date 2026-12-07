@@ -176,7 +176,9 @@ func (s *Server) handle(w http.ResponseWriter, r *http.Request) {
 				return
 			}
 			if !allowed {
-				s.telemetry.Logger.Warn("policy dry-run denial", "team", id.Team, "project", id.Project, "model", requestedModel)
+				// The model name comes from the request body: strip CR and LF so it cannot forge log lines.
+				logModel := strings.ReplaceAll(strings.ReplaceAll(requestedModel, "\n", ""), "\r", "")
+				s.telemetry.Logger.Warn("policy dry-run denial", "team", id.Team, "project", id.Project, "model", logModel)
 			}
 		}
 	}
