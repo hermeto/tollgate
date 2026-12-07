@@ -38,7 +38,7 @@ func post(t *testing.T, ctx context.Context, body string) *http.Response {
 }
 
 func TestPassthrough(t *testing.T) {
-	resp := post(t, context.Background(), `{"model":"simulated","messages":[{"role":"user","content":"hello"}]}`)
+	resp := post(t, context.Background(), `{"model":"gpt-4o-mini","messages":[{"role":"user","content":"hello"}]}`)
 	defer resp.Body.Close()
 	if resp.StatusCode != http.StatusOK {
 		t.Fatalf("status = %d", resp.StatusCode)
@@ -53,7 +53,7 @@ func TestPassthrough(t *testing.T) {
 }
 
 func TestStreamingRelay(t *testing.T) {
-	resp := post(t, context.Background(), `{"model":"simulated","messages":[{"role":"user","content":"hello"}],"stream":true}`)
+	resp := post(t, context.Background(), `{"model":"gpt-4o-mini","messages":[{"role":"user","content":"hello"}],"stream":true}`)
 	defer resp.Body.Close()
 	if resp.StatusCode != http.StatusOK {
 		t.Fatalf("status = %d", resp.StatusCode)
@@ -68,7 +68,7 @@ func TestStreamingRelay(t *testing.T) {
 }
 
 func TestBodyLimit(t *testing.T) {
-	resp := post(t, context.Background(), `{"model":"simulated","messages":[{"role":"user","content":"`+strings.Repeat("x", 8*1024*1024)+`"}]}`)
+	resp := post(t, context.Background(), `{"model":"gpt-4o-mini","messages":[{"role":"user","content":"`+strings.Repeat("x", 8*1024*1024)+`"}]}`)
 	defer resp.Body.Close()
 	if resp.StatusCode != http.StatusRequestEntityTooLarge {
 		t.Fatalf("status = %d, want 413", resp.StatusCode)
@@ -77,7 +77,7 @@ func TestBodyLimit(t *testing.T) {
 
 func TestClientCancelCancelsUpstream(t *testing.T) {
 	ctx, cancel := context.WithCancel(context.Background())
-	resp := post(t, ctx, `{"model":"simulated","messages":[{"role":"user","content":"hello"}],"stream":true}`)
+	resp := post(t, ctx, `{"model":"gpt-4o-mini","messages":[{"role":"user","content":"hello"}],"stream":true}`)
 	if resp != nil {
 		_ = resp.Body.Close()
 	}
@@ -86,7 +86,7 @@ func TestClientCancelCancelsUpstream(t *testing.T) {
 
 func TestTelemetryDownDoesNotBlock(t *testing.T) {
 	started := time.Now()
-	resp := post(t, context.Background(), `{"model":"simulated","messages":[{"role":"user","content":"hello"}]}`)
+	resp := post(t, context.Background(), `{"model":"gpt-4o-mini","messages":[{"role":"user","content":"hello"}]}`)
 	defer resp.Body.Close()
 	_, _ = io.Copy(io.Discard, resp.Body)
 	if time.Since(started) > 5*time.Second {
