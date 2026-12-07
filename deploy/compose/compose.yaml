@@ -30,7 +30,7 @@ services:
     command: ["sim", "--flavor", "openai", "--host", "0.0.0.0", "--port", "9001"]
     expose: ["9001"]
     healthcheck:
-      test: ["CMD", "/tollgate", "probe", "http://127.0.0.1:9001/_sim/healthz"]
+      test: ["CMD", "/tollgate", "probe", "http://127.0.0.1:9001/_sim"] # probe appends /healthz
       interval: 5s
       timeout: 3s
       retries: 20
@@ -55,7 +55,7 @@ services:
       POSTGRES_USER: tollgate
       POSTGRES_PASSWORD: tg-example-postgres
       POSTGRES_DB: tollgate
-    volumes: [postgres-data:/var/lib/postgresql/data]
+    volumes: [postgres-data:/var/lib/postgresql] # postgres 18+: PGDATA is /var/lib/postgresql/18/docker
     expose: ["5432"]
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U tollgate -d tollgate"]
