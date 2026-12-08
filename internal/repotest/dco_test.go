@@ -62,6 +62,18 @@ func TestDCOSignoffOnlyInBodyIsRejected(t *testing.T) {
 	}
 }
 
+func TestDCOSignoffAfterDividerLine(t *testing.T) {
+	dir := gitRepo(t)
+	// Dependabot commit messages carry YAML front matter opened by "---" before the sign-off.
+	msg := "build(deps): bump base image\n\n---\nupdated-dependencies:\n- dependency-name: example\n...\n\n" +
+		"Signed-off-by: dependabot[bot] <support@github.com>\n"
+	git(t, dir, "commit", "-q", "--allow-empty", "-m", msg)
+	out, _, code := runScript(t, dir, "check-dco.sh", nil, "base", "HEAD")
+	if code != 0 {
+		t.Fatalf("exit = %d, stdout %q", code, out)
+	}
+}
+
 func TestDCOIgnoresMergeCommits(t *testing.T) {
 	dir := gitRepo(t)
 	git(t, dir, "checkout", "-q", "-b", "side")
