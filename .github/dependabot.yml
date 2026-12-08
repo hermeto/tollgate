@@ -47,7 +47,8 @@ updates:
       actions:
         patterns: ["*"]
   - package-ecosystem: docker
-    directories: ["/"]
+    # The release image (/) and the local Compose gateway image share the distroless base.
+    directories: ["/", "/deploy/compose"]
     schedule:
       interval: weekly
     commit-message:

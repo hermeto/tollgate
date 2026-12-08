@@ -13,7 +13,9 @@ head="$2"
 missing=0
 commits="$(git rev-list --no-merges "${base}..${head}")"
 for sha in ${commits}; do
-  trailers="$(git log -1 --format=%B "${sha}" | git interpret-trailers --parse)"
+  # --no-divider: without it a line starting with "---" (Dependabot puts YAML front matter in its
+  # messages) is read as the start of a patch, and the trailers after it are ignored.
+  trailers="$(git log -1 --format=%B "${sha}" | git interpret-trailers --parse --no-divider)"
   if ! grep -Eq '^Signed-off-by: .+ <[^>]+>$' <<<"${trailers}"; then
     echo "$(git log -1 --format='%h %s' "${sha}"): missing Signed-off-by"
     missing=$((missing + 1))
