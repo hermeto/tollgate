@@ -10,7 +10,7 @@
     "compat": "node compat.mjs"
   },
   "dependencies": {
-    "@anthropic-ai/sdk": "1.17.0",
-    "openai": "7.69.0"
+    "@anthropic-ai/sdk": "1.18.0",
+    "openai": "7.71.0"
   }
 }
