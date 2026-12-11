@@ -3,7 +3,7 @@ module github.com/hermeto/tollgate/test/sdk/go
 go 1.27.3
 
 require (
-	github.com/anthropics/anthropic-sdk-go/v2 v2.18.0
+	github.com/anthropics/anthropic-sdk-go/v2 v2.19.0
 	github.com/openai/openai-go/v3 v3.111.0
 )
 
