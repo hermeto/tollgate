@@ -1,6 +1,6 @@
 module github.com/hermeto/tollgate/tools
 
-go 1.27.4
+go 1.27.5
 
 tool (
 	github.com/editorconfig-checker/editorconfig-checker/v4/cmd/editorconfig-checker
