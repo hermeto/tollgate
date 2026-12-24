@@ -4,8 +4,8 @@ version = "0.0.0"
 description = "Runs the official OpenAI and Anthropic Python SDKs against the Tollgate simulators (or gateway)."
 requires-python = ">=3.11"
 dependencies = [
-  "openai==3.69.0",
-  "anthropic==2.21.0",
+  "openai==3.74.1",
+  "anthropic==2.24.0",
 ]
 
 [tool.uv]
