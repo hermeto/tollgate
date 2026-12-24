@@ -3,7 +3,7 @@ module github.com/hermeto/tollgate/test/sdk/go
 go 1.27.5
 
 require (
-	github.com/anthropics/anthropic-sdk-go/v2 v2.24.0
+	github.com/anthropics/anthropic-sdk-go/v2 v2.26.0
 	github.com/openai/openai-go/v3 v3.111.0
 )
 
@@ -28,4 +28,5 @@ require (
 	go.opentelemetry.io/otel/trace v1.48.0 // indirect
 	go.yaml.in/yaml/v4 v4.0.0 // indirect
 	golang.org/x/sync v0.24.0 // indirect
+	golang.org/x/text v0.43.0 // indirect
 )
